@@ -1,5 +1,7 @@
 # AI Automation Calculator
 
+[Open the live calculator](https://kirilltomenko.github.io/ai-automation-calculator/)
+
 [Русская версия](README.ru.md)
 
 Estimate the value of staff time released by automating one recurring process. Use the estimate to decide whether a process merits a pilot and which assumptions to verify with its owner. The calculator shows monthly hours before and after automation, gross and net value, simple payback and the first-year net effect after implementation costs.
