@@ -1,0 +1,71 @@
+﻿<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор эффективности AI-автоматизации</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#f4f3f7;font:16px/1.5 Inter,"Segoe UI",Arial,sans-serif;color-scheme:dark}main{max-width:1216px;margin:auto;padding:44px 36px}header{border-bottom:1px solid #34333c;padding-bottom:28px;margin-bottom:24px}h1{font-size:clamp(32px,4.4vw,58px);line-height:1.06;letter-spacing:-.045em;margin:0 0 16px}h1 span{color:#b799dc}p{color:#b8b7c3;margin:0}.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}.panel{min-width:0;background:#191a20;border:1px solid #35353e;border-radius:16px;padding:26px}h2{font-size:22px;letter-spacing:-.03em;margin:0 0 20px}fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}legend{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c1a4df;margin-bottom:12px}.field{display:grid;grid-template-columns:1fr 145px;gap:6px 20px;align-items:center;margin-bottom:10px}label{font-size:15px}.control{display:flex;align-items:center;gap:5px;background:#101116;border:1px solid #43434e;border-radius:8px;padding:9px 10px}.control:focus-within{outline:2px solid #be9de6}.control:has([aria-invalid=true]){border-color:#ff9393}input{background:none;color:inherit;border:0;outline:none;min-width:0;width:100%;font:600 16px inherit;font-family:inherit;font-size:16px;font-weight:600}.unit{font-size:12px;color:#bab7c7;white-space:nowrap}.error{grid-column:1/-1;color:#ffa4a4;font-size:14px}.error:empty{display:none}.actions{display:flex;gap:10px;flex-wrap:wrap}button{cursor:pointer;font:600 15px inherit;font-family:inherit;font-weight:600;font-size:15px;border:1px solid #45434f;border-radius:8px;padding:12px 16px;color:white;background:#24242c}button[type=submit]{background:#7446A6;border-color:#9062c0}button:hover{filter:brightness(1.15)}button:focus-visible{outline:2px solid #d6b8ff}.empty{display:grid;justify-items:center;text-align:center;padding:46px 12px;background:radial-gradient(ellipse at center,#30273b,transparent 75%);border:1px dashed #49414f;border-radius:12px}.empty strong{margin:18px 0 5px}.empty p{max-width:270px;font-size:14px}.symbol{height:52px;width:60px;display:flex;align-items:end;gap:6px;padding:9px;border-bottom:2px solid #a881cd}.symbol i{width:11px;height:50%;background:#9671b9;border-radius:3px 3px 0 0}.symbol i:nth-child(2){height:75%}.symbol i:last-child{height:100%}.metric{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid #37363f;padding:10px 0;font-size:15px}.metric b{text-align:right}.positive{color:#8bdcae}.negative{color:#ffa4a4}.track{height:9px;background:#2d2e36;border-radius:6px;margin:6px 0 14px;overflow:hidden}.bar{height:100%;background:#ab8ac8}.after{background:#7897b3}h3{font-size:16px;margin:22px 0 12px}.caption{display:flex;justify-content:space-between;gap:10px;font-size:14px}.note{font-size:14px;margin:18px 2px;color:#aaa9b7}[hidden]{display:none}
+@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:28px 16px}.panel{padding:20px}}@media(max-width:480px){.field{grid-template-columns:1fr;gap:5px;margin-bottom:14px}.actions button{width:100%}.metric{flex-wrap:wrap;gap:4px 12px}}
+</style></head><body><main><header><h1>Калькулятор эффективности<br><span>AI-автоматизации</span></h1><p>Оцените, сколько рабочего времени освободится и когда окупится внедрение.</p></header>
+<div class="layout"><form class="panel" novalidate><h2>Исходные данные</h2><fieldset><legend>Параметры процесса</legend></fieldset><fieldset><legend>Расходы</legend></fieldset><div class="actions"><button type="submit">Рассчитать эффективность</button><button type="reset">Сбросить</button></div></form>
+<section class="panel" aria-live="polite"><h2>Результат расчёта</h2><div class="empty"><div class="symbol" aria-hidden="true"><i></i><i></i><i></i></div><strong>Пока нет расчёта</strong><p>Укажите параметры и нажмите «Рассчитать эффективность».</p></div><div id="results" hidden></div></section></div>
+<p class="note">Расчёт отражает оценочную стоимость высвобождаемого рабочего времени и не гарантирует фактического сокращения денежных расходов.</p></main>
+<script>
+'use strict';
+const fields = [
+ ['Количество операций в месяц','оп./мес.',1,1000000,500],
+ ['Ручная обработка одной операции','мин',0.1,1440,10],
+ ['Участие человека в одной операции после автоматизации','мин',0,1440,2],
+ ['Стоимость рабочего часа','₽/ч',0,100000,600],
+ ['Разовая стоимость внедрения','₽',0,100000000,40000],
+ ['Ежемесячные расходы на автоматизацию','₽/мес.',0,10000000,2000]
+];
+const form=document.querySelector('form'), results=document.querySelector('#results'), empty=document.querySelector('.empty');
+const fmt=(value,digits=2)=>value.toLocaleString('ru-RU',{maximumFractionDigits:digits});
+fields.forEach(([label,unit,min,max,value],i)=>{
+ const row=document.createElement('div');
+ row.className='field';
+ row.innerHTML='<label for="f'+i+'">'+label+'</label><div class="control"><input id="f'+i+'" inputmode="'+(i?'decimal':'numeric')+'" value="'+value+'" aria-describedby="u'+i+' e'+i+'"><span class="unit" id="u'+i+'">'+unit+'</span></div><div class="error" id="e'+i+'"></div>';
+ form.querySelectorAll('fieldset')[i<3?0:1].append(row);
+});
+function clearResults(){
+ results.hidden=true;
+ results.replaceChildren();
+ empty.hidden=false;
+}
+function clearError(input){
+ input.removeAttribute('aria-invalid');
+ input.closest('.field').querySelector('.error').textContent='';
+}
+form.onreset=()=>{clearResults();form.querySelectorAll('input').forEach(clearError)};
+form.oninput=event=>{clearResults();clearError(event.target)};
+form.onsubmit=event=>{
+ event.preventDefault();
+ clearResults();
+ let firstError;
+ const values=fields.map(([,unit,min,max],i)=>{
+  const input=document.getElementById('f'+i);
+  const raw=input.value.trim().replace(',','.');
+  const number=Number(raw);
+  clearError(input);
+  if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)||!Number.isFinite(number)||number<min||number>max||(!i&&!Number.isInteger(number))){
+   input.setAttribute('aria-invalid','true');
+   document.getElementById('e'+i).textContent='Введите '+(i?'число':'целое число')+' от '+fmt(min)+' до '+fmt(max)+' '+unit+'.';
+   firstError??=input;
+  }
+  return number;
+ });
+ if(firstError){firstError.focus();return}
+ const [count,manual,auto,rate,cost,monthly]=values;
+ const before=count*manual/60, after=count*auto/60;
+ const saved=count*(manual-auto)/60, percent=saved/before*100;
+ const gross=saved*rate, net=gross-monthly;
+ const payback=net<=0?'Не окупается при заданных условиях':cost===0?'Окупаемость сразу':Number.isFinite(cost/net)?fmt(cost/net)+' мес.':'Срок превышает диапазон отображения';
+ function metric(label,value,sign=0){
+  return '<div class="metric"><span>'+label+'</span><b class="'+(sign>0?'positive':sign<0?'negative':'')+'">'+value+'</b></div>';
+ }
+ function bar(label,hours,style){
+  return '<div class="caption"><span>'+label+'</span><b>'+fmt(hours,1)+' ч</b></div><div class="track"><div class="bar '+style+'" style="width:'+hours/Math.max(before,after)*100+'%"></div></div>';
+ }
+ results.innerHTML=metric('Экономия времени',fmt(saved,1)+' ч/мес.',saved)+metric('Сокращение трудозатрат',fmt(percent,1)+' %',percent)+metric('Валовой эффект',fmt(gross)+' ₽/мес.',gross)+metric('Чистый эффект',fmt(net)+' ₽/мес.',net)+metric('Срок окупаемости',payback)+(saved<0?'<p class="negative">Трудозатраты увеличиваются после автоматизации.</p>':'')+'<h3>Трудозатраты за месяц</h3>'+bar('До автоматизации',before,'')+bar('После автоматизации',after,'after');
+ empty.hidden=true;
+ results.hidden=false;
+};
+</script></body></html>
