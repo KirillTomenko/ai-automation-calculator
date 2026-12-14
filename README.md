@@ -1,51 +1,50 @@
 # AI Automation Calculator
 
-[Open the live calculator](https://kirilltomenko.github.io/ai-automation-calculator/)
+[Open the currently published calculator](https://kirilltomenko.github.io/ai-automation-calculator/)
 
 [Русская версия](README.ru.md)
 
 Estimate the value of staff time released by automating one recurring process. Use the estimate to decide whether a process merits a pilot and which assumptions to verify with its owner. The calculator shows monthly hours before and after automation, gross and net value, simple payback and the first-year net effect after implementation costs.
 
-## Run locally
+## Run v0.5.0 locally
 
-Open `index.html` in a modern browser with JavaScript and BigInt support. The interface is in Russian. Enter six values and select **Рассчитать эффективность**. Decimal fields accept a point or comma. Editing a field clears the previous estimate. **Сбросить** restores the defaults.
+Open [index.html](index.html) in a modern browser with JavaScript and BigInt support. The interface is in Russian. Enter seven values and select **Рассчитать эффективность**. Decimal fields accept a point or comma. Editing a field clears the previous estimate. **Сбросить** restores the defaults.
 
-## Worked example
+## Reading the results
 
-The default example assumes 500 operations per month, 10 minutes of manual work per operation and 2 minutes of human involvement after automation. The hourly rate is ₽600, implementation costs ₽40,000 and recurring costs are ₽2,000 per month.
+Enter the monthly spending you can eliminate, such as a retired subscription, in **Экономия на существующих расходах** (₽0 to ₽100,000,000 per month). Enter the new operating costs separately. Count each item once. If you have valued staff hours at an hourly rate, exclude the same labour cost from avoided spending.
 
-| Output | Estimate |
-|---|---:|
-| Monthly labour before → after | 83.3 → 16.7 hours |
-| Monthly time saved | 66.7 hours (80%) |
-| Monthly gross / net value | ₽40,000 / ₽38,000 |
-| Simple payback | 1.05 months |
-| Annual hours saved / gross value | 800 hours / ₽480,000 |
-| Year-one net after recurring and implementation costs | **₽416,000** |
+Freed hours can support other work even when payroll stays flat. Monthly cash impact equals avoided spending less new operating costs. Adding the value of released time gives the combined net benefit. With zero avoided spending, the original metrics match v0.4.1. Exact BigInt arithmetic determines signs and break-even before display rounding.
 
-These figures illustrate a preliminary planning model. They are hypothetical and do not report a client deployment.
+The first-year estimate assumes twelve full months at constant volume, effort, rates and costs. It excludes ramp-up, taxes, discounting and quality changes.
 
-![Desktop estimate with default inputs](assets/1440.png)
+## Demonstration
+
+This hypothetical example does not report a client deployment. Each of 600 monthly operations takes 12 minutes before automation and 2 minutes after. Staff time costs ₽600 per hour. Implementation costs ₽60,000. The new system costs ₽25,000 per month and replaces a service costing ₽30,000 per month.
+
+| Measure | Calculation | Result |
+|---|---|---:|
+| Time saved | 600 × (12 − 2) / 60 | 100 hours/month |
+| Value of released time | 100 × 600 | ₽60,000/month |
+| Combined gross benefit | 60,000 + 30,000 | ₽90,000/month |
+| Cash impact excluding time | 30,000 − 25,000 | ₽5,000/month |
+| Combined net benefit | 90,000 − 25,000 | ₽65,000/month |
+| First-year combined net benefit | 12 × 65,000 − 60,000 | ₽720,000 |
+| Economic payback | 60,000 / 65,000 | 0.92 months |
+
+The displayed payback includes the value of time. For comparison, cash alone recovers the investment in **12 months** (60,000 / 5,000).
+
+![Desktop estimate with demonstration inputs](assets/1440.png)
 
 [View the same estimate on mobile](assets/375.png)
 
-## Calculation and assumptions
-
-Multiply monthly volume by the difference in minutes per operation and divide by 60 to find hours saved. Multiply those hours by the hourly rate for gross value. Subtract monthly operating costs for net value. For positive net value, divide implementation cost by monthly net for payback. First-year net equals 12 times monthly net less implementation cost. Exact decimal comparisons precede display rounding. [Calculation method and precision](docs/method.md)
-
-The estimate assumes stable volumes, rates and costs for twelve months. Released staff capacity translates into cash savings only if spending actually falls. The model excludes taxes, discounting, ramp-up and quality changes.
+[Calculation method and precision](docs/method.md)
 
 ## Privacy and verification
 
 Calculations run in the browser tab. The HTML uses no network services, analytics, cookies or saved input history. The browser suite passed offline in Chrome, including exact break-even, genuine sub-kopeck effects, validation, reset, keyboard use and six viewport widths. [Test results and reproduction instructions](docs/testing.md)
 
-## Development
-
-0.1 introduced the monthly model. 0.2 added the first-year estimate. 0.3 adopted the “Annual Report” visual design. 0.4 corrected decimal arithmetic and packaged the project for review. ChatGPT and Codex were used during development. [Change history](CHANGELOG.md)
-
-The owner accepted version 0.4 after all five manual scenarios passed without remarks. Version 0.4.1 clarifies sub-kopeck amounts and the precision used for payback.
-
-**Version 0.4.1** is the first public release of the standalone calculator. It includes the offline tool, calculation method, browser tests and four historical versions.
+ChatGPT and Codex were used during development. [Change history](CHANGELOG.md)
 
 ## License and branding
 

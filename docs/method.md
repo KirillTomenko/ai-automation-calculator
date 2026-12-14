@@ -1,23 +1,48 @@
-# Calculation method
+# Методика расчёта v0.5.0
 
-Let N be operations/month, M and A the minutes of human work per operation before and after automation, R the hourly rate, I the one-time investment and C recurring monthly costs. Money is in rubles.
+## Изменения модели
 
-| Quantity | Formula |
+В финансовых параметрах появилось поле «Экономия на существующих расходах». Оно принимает от 0 до 100 000 000 ₽/мес., включая дробные значения с точкой или запятой. По умолчанию и после сброса поле равно нулю. Подсказки поясняют состав расходов на новое решение и правило однократного учёта каждой статьи.
+
+| Показатель | Формула |
 |---|---|
-| Hours before / after | N × M / 60 and N × A / 60 |
-| Hours saved H | N × (M − A) / 60 |
-| Labour reduction | 100 × H / hours before |
-| Gross G and net E per month | G = H × R, E = G − C |
-| Simple payback | I / E months if E > 0. Immediate if E > 0 and I = 0. No payback if E ≤ 0. |
-| Annual hours, gross, recurring costs | 12H, 12G, 12C |
-| First-year net | 12E − I |
+| Экономия времени, ч/мес. | `H = N × (M − A) / 60` |
+| Стоимость времени, ₽/мес. | `L = H × R` |
+| Совокупный валовой эффект, ₽/мес. | `G = L + S` |
+| Денежный эффект без стоимости времени, ₽/мес. | `D = S − C` |
+| Совокупный чистый эффект, ₽/мес. | `E = G − C` |
+| Совокупный чистый эффект за первый год, ₽ | `Y = 12 × E − I` |
 
-## Decimal precision
+`N` — операции в месяц, `M` и `A` — минуты на операцию до и после, `R` — стоимость часа, `S` — сокращаемые расходы в месяц, `C` — расходы на автоматизацию в месяц, `I` — стоимость внедрения. В годовом блоке также показаны `12H`, `12L`, `12S`, `12G`, `12C` и `I`.
 
-Version 0.3 evaluated 60 × (0.8 − 0.1) / 60 × 10 − 7 as approximately 8.88 × 10⁻¹⁶. Dividing a ₽40,000 investment by that residual produced a spurious payback period.
+При `E > 0` окупаемость равна `I / E` месяцев, при нулевом `I` она наступает сразу. При `E ≤ 0` окупаемость отсутствует. Оценка учитывает стоимость высвобождаемого времени и денежные потоки. Диаграмма и предупреждение о росте трудозатрат работают по разнице времени.
 
-Version 0.4 reads decimal strings, normalizes the decimal separator and scales them to integers with a shared power-of-ten denominator. It uses native BigInt products and differences, carrying the factor of 60 until division is needed for display. Validation uses the same exact decimal comparison for bounds and whole operation counts. No epsilon or currency rounding is applied to payback eligibility or the annual total.
+Все семь значений масштабируются общим десятичным множителем `q = 10ᵏ`. Денежные числители перед сложением приводятся к знаменателю `60 × q²`. В частности, числитель прямого денежного ввода домножается на `60 × q`. Знаки, итог первого года и условия окупаемости определяются точной арифметикой BigInt. Для ненулевых сумм меньше копейки сохранены открытые интервалы. Сохранено сообщение о превышении диапазона отображения срока окупаемости.
 
-Hours and percentages use at most one fractional digit. Rubles and months use at most two. Halfway values round away from zero. For money, 0.4.1 first compares the exact magnitude with ₽0.01. Every nonzero amount below that threshold is shown as an open interval with both bounds and the metric name. Exactly one kopeck is shown numerically. For non-monetary results, a genuine nonzero value too small to round to a displayed digit is shown as a bound (positive) or an open interval below zero (negative). Exact zero stays neutral. Payback beyond the legacy numeric display range shows a range message. Bar widths are approximate and used only for illustration.
+## Как читать результаты
 
-For the regression inputs, H = 0.7, G = 7, E = 0 and first-year net = −40,000. Changing C to 6.999999999999999999 or 7.000000000000000001 produces an exact monthly effect of +10⁻¹⁸ or −10⁻¹⁸ rubles respectively.
+В поле **«Экономия на существующих расходах»** введите сумму ежемесячных платежей, которые исчезнут после внедрения, например плату за прежний сервис. Расходы на новое решение укажите отдельно. Каждую статью учитывайте один раз. Если уже оценили часы сотрудника по ставке, не добавляйте их стоимость в новое поле.
+
+Высвобождённые часы можно потратить на другие задачи, даже если зарплатные расходы останутся прежними. Денежный эффект равен сокращению расходов за вычетом затрат на эксплуатацию. Совокупный чистый эффект дополнительно учитывает стоимость времени.
+
+При нуле в новом поле прежние показатели совпадают с v0.4.1. Точная арифметика BigInt сохраняет знак и точный ноль до округления для вывода. Годовая оценка предполагает 12 полных месяцев при неизменных объёмах, трудозатратах, ставке и расходах. Она не учитывает период запуска, налоги, дисконтирование и изменение качества.
+
+Для сравнения денежный срок равен `I / D` при `D > 0`. При положительных затратах на внедрение и `D ≤ 0` денежной окупаемости нет, даже если `E > 0`. Внедрение вычитается один раз. При отрицательном H дополнительная работа уменьшает совокупный эффект.
+
+## Демонстрационный пример
+
+Это условный расчёт. Данные не относятся к реальному клиентскому внедрению.
+
+За месяц сотрудники выполняют 600 операций. На каждую уходит 12 минут до автоматизации и 2 минуты после. Час работы стоит 600 ₽. Внедрение стоит 60 000 ₽, эксплуатация — 25 000 ₽/мес. Отказ от прежней услуги сокращает расходы на 30 000 ₽/мес.
+
+| Показатель | Расчёт | Результат |
+|---|---|---:|
+| Экономия времени | 600 × (12 − 2) / 60 | 100 ч/мес. |
+| Стоимость высвобождаемого времени | 100 × 600 | 60 000 ₽/мес. |
+| Совокупный валовой эффект | 60 000 + 30 000 | 90 000 ₽/мес. |
+| Денежный эффект без учёта времени | 30 000 − 25 000 | 5 000 ₽/мес. |
+| Совокупный чистый эффект | 90 000 − 25 000 | 65 000 ₽/мес. |
+| Совокупный чистый эффект первого года | 12 × 65 000 − 60 000 | 720 000 ₽ |
+| Расчётная экономическая окупаемость | 60 000 / 65 000 | 0,92 месяца |
+
+Если считать только деньги, внедрение окупится за **12 месяцев** (60 000 / 5 000). Это отдельный расчёт для сравнения. Калькулятор показывает экономическую окупаемость с учётом стоимости времени.

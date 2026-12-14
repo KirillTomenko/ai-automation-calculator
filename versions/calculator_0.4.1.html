@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор эффективности AI-автоматизации</title>
+<style>
+:root{--paper:#FAF8F3;--surface:#F3F0E7;--ink:#1C2A42;--ink-2:#616C80;--accent:#1F5C4D;--accent-deep:#174A3E;--hairline:#D8D3C8;--hairline-strong:#B9B2A3;--radius:8px;--maxw:1120px;--error:#A13D32;--serif:"PT Serif",Georgia,"Times New Roman",serif;--mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+main{width:min(calc(100% - 40px),var(--maxw));margin:auto;padding-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid var(--hairline);font-size:14px}
+.brand svg{width:36px;height:36px;flex:none}.brand small{margin-left:auto;white-space:nowrap}
+small,legend,.num,.unit{font-family:var(--mono)}
+header{padding:32px 0 24px;border-bottom:4px double var(--hairline-strong);margin-bottom:24px}
+h1,h2,h3{font-family:var(--serif);line-height:1.12;margin:0}
+h1{font-size:clamp(30px,4.3vw,58px);letter-spacing:-.035em;margin-bottom:14px}h1 span{color:var(--accent);font-style:italic}
+p,small,.unit{color:var(--ink-2)}p{margin:0}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.panel{min-width:0;padding:clamp(16px,2.2vw,28px);border:1px solid var(--hairline);border-radius:var(--radius)}
+h2,.annual h3{font-size:clamp(22px,2.2vw,30px);margin-bottom:22px}.num{font:14px var(--mono);color:var(--accent);vertical-align:middle}
+fieldset{min-width:0;border:0;padding:0;margin:0 0 20px}
+legend{width:100%;border-bottom:1px solid var(--hairline);padding:0 0 6px;margin-bottom:12px;color:var(--accent);font-size:13px}
+.field{display:grid;grid-template-columns:1fr 146px;gap:4px 12px;align-items:center;margin-bottom:10px}label,.metric{font-size:15px}
+.control{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--ink-2);border-radius:var(--radius);padding:8px}
+input{min-width:0;width:100%;background:transparent;color:inherit;border:0;outline:none;font-family:inherit;font-size:16px}
+.unit{white-space:nowrap;font-size:12px}.control:focus-within,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.error,.negative{color:var(--error)}.control:has([aria-invalid=true]){border-color:var(--error)}.error{grid-column:1/-1;font-size:14px}.error:empty,[hidden]{display:none!important}
+.actions,.caption,.metric{display:flex;gap:8px 12px;flex-wrap:wrap}
+button{font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);padding:12px 16px;border:1px solid var(--ink-2);background:transparent;border-radius:var(--radius);cursor:pointer}
+button[type=submit]{background:var(--accent);border-color:var(--accent);color:var(--paper)}button[type=submit]:hover{background:var(--accent-deep)}button[type=reset]:hover,.empty,.annual-total{background:var(--surface)}
+.empty{text-align:center;padding:32px 16px;border-radius:var(--radius)}.empty strong{display:block;font: bold 22px var(--serif);margin-bottom:8px}.empty p{font-size:15px}
+.metric,.caption{justify-content:space-between;align-items:baseline}.metric{padding:10px 0;border-bottom:1px solid var(--hairline)}.metric b:not(.money){overflow-wrap:anywhere;min-width:0}.metric b,.caption b{font-variant-numeric:tabular-nums}
+.money{white-space:nowrap}.positive{color:var(--accent)}
+h3{font-size:20px;margin:24px 0 14px}.track{height:7px;background:var(--hairline);margin:6px 0 14px}.bar{height:100%;background:var(--ink-2)}.after{background:var(--accent)}
+.annual{margin-top:24px;border-top:1px solid var(--hairline-strong)}.annual-total{margin-top:16px;padding:14px;border:1px solid var(--hairline-strong);border-radius:var(--radius)}.annual-total .metric{border:0;padding:0;display:grid}.annual-total b{font:bold clamp(19px,2.2vw,30px)/1.2 var(--serif)}.note{font-size:14px;margin-top:18px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:480px){main{width:calc(100% - 24px)}.field{grid-template-columns:1fr}.actions button{width:100%}.brand{font-size:12px}.annual-total{padding:10px}}
+</style></head><body><main><div class='brand'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 200 200" fill="none" stroke-width="14" stroke-linecap="butt" stroke-linejoin="miter" role="img" aria-label="Кирилл Томенко">
+<path stroke="#7446A6" d="M62.5 58.5L94 90L132.5 51.5"/>
+<path stroke="#7446A6" d="M54.292 75.131A60 60 0 1 0 139.675 68.99"/>
+<path stroke="#1F5C4D" d="M70 113H130M100 113V160"/>
+</svg>
+<span>Кирилл Томенко / AI Automation Developer</span><small>v0.4.1</small></div><header><h1>Калькулятор эффективности<br><span>AI-автоматизации</span></h1><p>Оцените, сколько рабочего времени освободится и когда окупится внедрение.</p></header>
+<div class="layout"><form class="panel" novalidate><h2><span class="num">01 /</span> Исходные данные</h2><fieldset><legend>Параметры процесса</legend></fieldset><fieldset><legend>Расходы</legend></fieldset><div class="actions"><button type="submit">Рассчитать эффективность</button><button type="reset">Сбросить</button></div></form>
+<section class="panel" aria-live="polite"><h2><span class="num">02 /</span> Результат расчёта</h2><div class="empty"><strong>Пока нет расчёта</strong><p>Укажите параметры и нажмите «Рассчитать эффективность».</p></div><div id="results" hidden></div></section></div>
+<p class="note">Расчёт отражает оценочную стоимость высвобождаемого рабочего времени и не гарантирует фактического сокращения денежных расходов.</p></main>
+<script>
+'use strict';
+const fields = [
+ ['Количество операций в месяц','оп./мес.',1,1000000,500],
+ ['Ручная обработка одной операции','мин',0.1,1440,10],
+ ['Участие человека в одной операции после автоматизации','мин',0,1440,2],
+ ['Стоимость рабочего часа','₽/ч',0,100000,600],
+ ['Разовая стоимость внедрения','₽',0,100000000,40000],
+ ['Ежемесячные расходы на автоматизацию','₽/мес.',0,10000000,2000]
+];
+const form=document.querySelector('form'), results=document.querySelector('#results'), empty=document.querySelector('.empty');
+const fmt=(value,digits=2)=>value.toLocaleString('ru-RU',{maximumFractionDigits:digits});
+fields.forEach(([label,unit,min,max,value],i)=>{
+ const row=document.createElement('div');
+ row.className='field';
+ row.innerHTML='<label for="f'+i+'">'+label+'</label><div class="control"><input id="f'+i+'" inputmode="'+(i?'decimal':'numeric')+'" value="'+value+'" aria-describedby="u'+i+' e'+i+'"><span class="unit" id="u'+i+'">'+unit+'</span></div><div class="error" id="e'+i+'"></div>';
+ form.querySelectorAll('fieldset')[i<3?0:1].append(row);
+});
+function clearResults(){
+ results.hidden=true;
+ results.replaceChildren();
+ empty.hidden=false;
+}
+function clearError(input){
+ input.removeAttribute('aria-invalid');
+ input.closest('.field').querySelector('.error').textContent='';
+}
+form.onreset=()=>{clearResults();form.querySelectorAll('input').forEach(clearError)};
+form.oninput=event=>{clearResults();clearError(event.target)};
+// Express all six decimal inputs in the same integer unit. Keeping 60 in
+// the denominator avoids rounding recurring fractions of an hour.
+function scaleInputs(rawValues){
+ const decimals=rawValues.map(value=>value.split('.'));
+ const places=Math.max(...decimals.map(([,fraction=''])=>fraction.length));
+ const unit=10n**BigInt(places);
+ const numbers=decimals.map(([whole,fraction=''])=>
+  BigInt(whole+fraction.padEnd(places,'0'))
+ );
+ return {unit,numbers};
+}
+// Round the magnitude only for display. Signs and payback use exact integers.
+function formatRatio(numerator,denominator,digits=2){
+ const negative=numerator<0n;
+ const magnitude=negative?-numerator:numerator;
+ const scale=10n**BigInt(digits);
+ const rounded=(2n*magnitude*scale+denominator)/(2n*denominator);
+ if(magnitude && !rounded){
+  const threshold=digits===1?'0,1':'0,01';
+  return negative?'(−'+threshold+'; 0)':'<'+threshold;
+ }
+ const whole=(rounded/scale).toLocaleString('ru-RU');
+ const fraction=(rounded%scale).toString().padStart(digits,'0').replace(/0+$/,'');
+ return (negative?'-':'')+whole+(fraction?','+fraction:'');
+}
+function formatMoney(value,denominator,unit,quantity='эффект'){
+ const magnitude=value<0n?-value:value;
+ if(magnitude>0n && magnitude*100n<denominator){
+  return value>0n?'0 < '+quantity+' < 0,01 '+unit:'−0,01 '+unit+' < '+quantity+' < 0';
+ }
+ return formatRatio(value,denominator)+' '+unit;
+}
+function escapeText(value){
+ return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+form.onsubmit=event=>{
+ event.preventDefault();
+ clearResults();
+ let firstError;
+ const values=fields.map(([,unit,min,max],i)=>{
+  const input=document.getElementById('f'+i);
+  const raw=input.value.trim().replace(',','.');
+  const validSyntax=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw);
+  const {numbers:[value,low,high],unit:scale}=scaleInputs([validSyntax?raw:'0',String(min),String(max)]);
+  clearError(input);
+  if(!validSyntax || value<low || value>high || (!i && value%scale!==0n)){
+   input.setAttribute('aria-invalid','true');
+   document.getElementById('e'+i).textContent='Введите '+(i?'число':'целое число')+' от '+fmt(min)+' до '+fmt(max)+' '+unit+'.';
+   firstError??=input;
+  }
+  return raw;
+ });
+ if(firstError){firstError.focus();return}
+ const {unit,numbers}=scaleInputs(values);
+ const [operations,manual,auto,rate,cost,monthly]=numbers;
+ const count=operations/unit;
+ const timeUnit=60n*unit;
+ const moneyUnit=timeUnit*unit;
+ const before=count*manual, after=count*auto;
+ const saved=before-after;
+ const gross=saved*rate, net=gross-monthly*timeUnit;
+ const investment=cost*timeUnit;
+ const payback=net<=0n?'Не окупается при заданных условиях':investment===0n?'Окупаемость сразу':
+  investment>BigInt(Number.MAX_VALUE)*net?'Срок превышает диапазон отображения':formatRatio(investment,net)+' мес.';
+ function metric(label,value,sign=0){
+  return '<div class="metric"><span>'+label+'</span><b class="'+(value.includes('₽')?'money ':'')+(sign>0?'positive':sign<0?'negative':'')+'">'+escapeText(value)+'</b></div>';
+ }
+ function bar(label,hours,style){
+  return '<div class="caption"><span>'+label+'</span><b>'+escapeText(formatRatio(hours,timeUnit,1))+' ч</b></div><div class="track"><div class="bar '+style+'" style="width:'+Number(hours*1000000n/(before>after?before:after))/10000+'%"></div></div>';
+ }
+ results.innerHTML=metric('Экономия времени',formatRatio(saved,timeUnit,1)+' ч/мес.',saved)+metric('Сокращение трудозатрат',formatRatio(saved*100n,before,1)+' %',saved)+metric('Валовой эффект',formatMoney(gross,moneyUnit,'₽/мес.'),gross)+metric('Чистый эффект',formatMoney(net,moneyUnit,'₽/мес.'),net)+metric('Срок окупаемости',payback)+'<p class="note">Окупаемость рассчитана по значениям до округления</p>'+(saved<0?'<p class="negative">Трудозатраты увеличиваются после автоматизации.</p>':'')+'<h3>Трудозатраты за месяц</h3>'+bar('До автоматизации',before,'')+bar('После автоматизации',after,'after');
+ const annualHours = saved * 12n;
+ const annualGross = gross * 12n;
+ const annualExpenses = monthly * 12n;
+ const annualNet = net * 12n - investment;
+ const timeLabel = annualHours < 0 ? 'Рост трудозатрат за год' : 'Экономия рабочего времени за год';
+ results.insertAdjacentHTML('beforeend',
+  '<section class="annual" aria-labelledby="annual-heading"><h3 id="annual-heading"><span class="num">03 /</span> Годовая оценка</h3>' +
+  metric(timeLabel, formatRatio(annualHours<0n?-annualHours:annualHours,timeUnit,1) + ' ч', annualHours) +
+  metric('Валовой экономический эффект за год', formatMoney(annualGross,moneyUnit,'₽'), annualGross) +
+  metric('Текущие расходы за год', formatMoney(annualExpenses,unit,'₽','расходы')) +
+  metric('Разовые затраты на внедрение', formatMoney(cost,unit,'₽','затраты')) +
+  '<div class="annual-total">' +
+  metric('Чистый эффект за первый год с учётом внедрения', formatMoney(annualNet,moneyUnit,'₽'), annualNet) +
+  '</div><p class="note">Расчёт выполнен при условии неизменности объёма операций и расходов в течение 12 месяцев эксплуатации после внедрения.</p></section>'
+ );
+ empty.hidden=true;
+ results.hidden=false;
+};
+</script></body></html>
+
